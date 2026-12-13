@@ -1,0 +1,12 @@
+公网隧道需要 Cloudflare cloudflared：
+
+1. 直接运行上级目录的「联机开服.bat」，脚本会自动把 cloudflared.exe 下载到本目录。
+2. 或手动下载：
+   https://github.com/cloudflare/cloudflared/releases/latest
+   下载 cloudflared-windows-amd64.exe，重命名为 cloudflared.exe 放到本目录。
+
+说明：
+- 文件约 53 MB，下载可能需要几分钟。
+- Cloudflare 在中国大陆网络下可能较慢或不稳定；长期稳定联机建议按 README 部署到国内云服务器。
+- 如果只是临时试玩，也可以用系统自带 SSH：
+  ssh -R 80:localhost:3000 nokey@localhost.run

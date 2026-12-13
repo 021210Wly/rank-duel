@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06120d">
+  <title>点数对决 · 明牌加注抽牌游戏</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a2218'/%3E%3Ctext x='32' y='47' font-size='42' text-anchor='middle' fill='%23d7b264'%3E%E2%99%A6%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" aria-label="点数对决">
+      <span class="brand-mark">♦</span>
+      <span class="brand-text">点数对决<small>RANK DUEL</small></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="soundBtn" type="button" title="开关音效" aria-label="开关音效">🔊</button>
+      <button class="ghost-btn small" id="rulesBtn" type="button">规则</button>
+    </div>
+  </header>
+
+  <div id="connBanner" class="conn-banner hidden" role="status">
+    <span class="conn-dot"></span><span id="connText">正在连接…</span>
+  </div>
+
+  <main id="app">
+    <section id="screen-home" class="screen">
+      <div class="home-grid">
+        <div class="hero">
+          <div class="hero-fan" aria-hidden="true">
+            <div class="mock-card back m1"></div>
+            <div class="mock-card back m2"></div>
+            <div class="mock-card front m3">
+              <span class="mc-rank">7</span>
+              <span class="mc-suit">♦</span>
+            </div>
+          </div>
+          <p class="eyebrow">40 张明牌 · 心理与运气的对决</p>
+          <h1>抽一张牌，<br>赌它<em>先被点到</em>。</h1>
+          <p class="lead">每人一张明牌，全桌可见。翻牌员不断亮牌——谁的点数先出现，谁就赢走整桌底池。创建房间，把链接发给朋友，跨网络就能开局。</p>
+          <ul class="feature-row">
+            <li><b>2–8</b><span>人同桌</span></li>
+            <li><b>1 点</b><span>起步下注</span></li>
+            <li><b>♦♣♥♠</b><span>花色决胜</span></li>
+          </ul>
+        </div>
+
+        <div class="panel home-panel">
+          <div class="tabs" id="homeTabs" role="tablist">
+            <button class="tab active" data-tab="create" type="button" role="tab">创建房间</button>
+            <button class="tab" data-tab="join" type="button" role="tab">加入房间</button>
+          </div>
+
+          <form id="createForm" class="tab-pane active" autocomplete="off">
+            <label class="field">
+              <span>你的昵称</span>
+              <input id="createName" name="name" maxlength="12" placeholder="例如：阿七" required>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>人数上限</span>
+                <select id="maxPlayers" name="maxPlayers">
+                  <option value="2">2 人</option>
+                  <option value="3">3 人</option>
+                  <option value="4">4 人</option>
+                  <option value="5">5 人</option>
+                  <option value="6" selected>6 人</option>
+                  <option value="7">7 人</option>
+                  <option value="8">8 人</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>初始点数</span>
+                <input id="startingPoints" name="startingPoints" type="number" min="1" max="999" value="10" inputmode="numeric">
+              </label>
+            </div>
+            <label class="field">
+              <span>淘汰结算</span>
+              <select id="eliminationMode" name="eliminationMode">
+                <option value="match" selected>整局结算 · 0 点自动不下注</option>
+                <option value="hand">每手结算 · 淘汰后下注 +1</option>
+              </select>
+            </label>
+            <p class="field-hint">没有强制下注，所有人自由选择。人数上限只是座位上限，≥2 人即可开始。</p>
+            <button class="primary big" type="submit">创建房间</button>
+          </form>
+
+          <form id="joinForm" class="tab-pane" autocomplete="off">
+            <label class="field">
+              <span>你的昵称</span>
+              <input id="joinName" name="name" maxlength="12" placeholder="例如：小八" required>
+            </label>
+            <label class="field">
+              <span>房间码</span>
+              <input id="roomCode" name="code" class="code-input" maxlength="4" placeholder="如 7K3Q" autocomplete="off" autocapitalize="characters" required>
+            </label>
+            <p class="field-hint">房间码由 4 位字母/数字组成，区分大小写已自动处理。</p>
+            <button class="primary big" type="submit">加入房间</button>
+          </form>
+
+          <p class="panel-foot">无需注册 · 房间码就是入场券</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-lobby" class="screen hidden">
+      <div class="lobby-head">
+        <div>
+          <p class="eyebrow">房间码</p>
+          <h2 class="room-code" id="lobbyCode">----</h2>
+          <p class="hint">把房间码或邀请链接发给朋友，对方打开网页即可加入。</p>
+        </div>
+        <div class="lobby-head-actions">
+          <button id="copyLinkBtn" class="ghost-btn" type="button">复制邀请链接</button>
+          <button id="leaveLobbyBtn" class="danger-ghost" type="button">离开房间</button>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <h3>玩家</h3>
+            <span class="pill" id="lobbyCount">0 / 0</span>
+          </div>
+          <ul class="lobby-players" id="lobbyPlayers"></ul>
+          <div class="lobby-start">
+            <button id="startBtn" class="primary big" type="button">开始对局</button>
+            <p class="hint" id="startHint">至少 2 人即可开始</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>本局设置</h3>
+          <dl class="settings-list" id="lobbySettings"></dl>
+          <div class="mini-rules">
+            <h4>快速规则</h4>
+            <p>每人一张明牌；每轮翻牌前都能下注，有人下注后其余人只能跟注或弃牌；发牌员翻到你的点数，你就赢走底池。</p>
+            <p>同点数按花色 <b>♦ &gt; ♣ &gt; ♥ &gt; ♠</b> 判定；牌库弃完则全桌比手牌大小（10 最大、A 最小）。</p>
+            <p>只剩一人时直接赢走底池。0 点玩家自动不下注。</p>
+          </div>
+          <button class="text-link" id="rulesBtnLobby" type="button">查看完整规则 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen hidden">
+      <div class="game-shell">
+        <div class="table-wrap">
+          <div class="table-head">
+            <div class="badge"><span>第</span><b id="handNo">0</b><span>手</span></div>
+            <div class="badge"><span>房间</span><b id="gameCode">----</b></div>
+            <div class="badge"><span>下注</span><b id="betLevel">1</b><span>点</span></div>
+            <div class="badge gold"><span>底池</span><b id="potValue">0</b><span>点</span></div>
+            <div class="badge"><span>牌堆</span><b id="deckCount">0</b><span>· 弃牌</span><b id="discardCount">0</b></div>
+            <div class="table-head-spacer"></div>
+            <button id="endMatchBtn" class="ghost-btn tiny hidden" type="button">结束对局</button>
+          </div>
+
+          <div class="dealer-zone">
+            <div class="deck-area">
+              <div class="deck-stack" id="deckStack"><span id="deckCount2">0</span></div>
+              <small>牌堆</small>
+            </div>
+
+            <div class="dealer-center">
+              <div class="dealer-label" id="dealerLabel">等待开始</div>
+              <div class="check-area">
+                <div class="check-slot" id="checkSlot"></div>
+                <div class="burns-row" id="burnsRow"></div>
+              </div>
+              <div class="discard-area">
+                <span class="discard-label">弃牌堆</span>
+                <div class="discard-row" id="discardRow"></div>
+              </div>
+            </div>
+
+            <div class="pot-area">
+              <div class="pot-coins"><i></i><i></i><i></i></div>
+              <b id="potValue2">0</b>
+              <small>底池 · 点</small>
+            </div>
+          </div>
+
+          <div class="players-grid" id="playersGrid"></div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="side-tabs">
+            <button class="side-tab active" data-side="log" type="button">对局记录</button>
+            <button class="side-tab" data-side="chat" type="button">聊天 <span id="chatUnread" class="unread hidden"></span></button>
+          </div>
+          <div class="log-pane" id="logPane"></div>
+          <div class="chat-pane hidden" id="chatPane">
+            <div class="chat-list" id="chatList"></div>
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input id="chatInput" maxlength="120" placeholder="说点什么…">
+              <button type="submit">发送</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <div class="action-bar" id="actionBar">
+        <div class="action-info">
+          <b id="actionTitle">等待中</b>
+          <span id="actionSub"></span>
+          <div class="timer-track"><i id="timerBar"></i></div>
+        </div>
+        <div class="action-buttons" id="actionButtons"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <dialog id="rulesDialog" class="rules-dialog">
+    <div class="dialog-head">
+      <h2>点数对决 · 规则</h2>
+      <button class="icon-btn" id="closeRulesBtn" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="dialog-body">
+      <section>
+        <h3>基础</h3>
+        <ul>
+          <li>使用 <b>40 张</b>扑克牌（A、2–10，<b>没有 J、Q、K</b>，也没有大小王）。每手开始，所有在场玩家各抽 1 张 <b>明牌</b>，全桌可见。</li>
+          <li>牌力从弱到强：<b>A &lt; 2 &lt; 3 &lt; 4 &lt; 5 &lt; 6 &lt; 7 &lt; 8 &lt; 9 &lt; 10</b>。</li>
+          <li>点数与发牌员翻出的牌 <b>相同</b> 即为命中；多人同时命中时，按花色 <b>♦ 方块 &gt; ♣ 梅花 &gt; ♥ 红桃 &gt; ♠ 黑桃</b> 判定，最大者独赢。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>下注</h3>
+        <ul>
+          <li>本手下注额从 1 点起。<b>每手结算</b>模式中，每淘汰一人，下注额 +1；<b>整局结算</b>模式下注额恒为 1。</li>
+          <li><b>没有强制下注</b>：每手开始所有人都要表态一次，可以「下注 / 不下注 / 弃牌」。</li>
+          <li><b>有人下注之后</b>，后面的人不能再选「不下注」，只能「下注（跟注）」或「弃牌」；之前已经选过不下注的人会被重新问一次，同样只能下注或弃牌。</li>
+          <li>发牌条件：全桌选择只剩「不下注 / 弃牌」，或只剩「下注 / 弃牌」时，发牌员开始翻牌。</li>
+          <li>每轮第一个表态的人按座位顺时针轮换；轮到某人 25 秒未操作，无人下注时自动不下注、已有人下注时自动弃牌。</li>
+          <li>玩家随时可以弃牌。弃牌后本手不能获胜，已投入的点数不退。</li>
+          <li>点数不足下注额的玩家无法选择下注；0 点玩家只会自动不下注，若该轮已有人下注则自动弃牌。</li>
+          <li><b>场上只剩一人</b>未弃牌时，这个人直接赢走本手已下注的全部点数，本手立即结束。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>翻牌</h3>
+        <ul>
+          <li>发牌员从牌堆翻开 1 张明牌。若点数与某位未弃牌玩家手牌相同，该玩家立刻赢得 <b>全部底池</b>。</li>
+          <li>若无人命中，发牌员再翻 3 张牌；这 3 张连同刚才那 1 张一起明牌放入弃牌堆（弃牌堆会显示所有牌）。</li>
+          <li>然后重复「翻 1 张 → 未命中再翻 3 张」，每次翻牌前都会重新开一轮下注。</li>
+          <li><b>牌库弃完时</b>（抽检查牌或凑不满 3 张弃牌），立刻让所有未弃牌玩家比手牌大小决胜负：牌力 <b>10 &gt; 9 &gt; … &gt; 2 &gt; A</b>，同点数比花色 ♦&gt;♣&gt;♥&gt;♠，最大者赢走全部底池。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>淘汰与结算</h3>
+        <ul>
+          <li><b>整局结算</b>（默认）：0 点不立即淘汰，之后每手自动不下注；当只剩一人还有点数，或房主结束对局时进行最终结算。0 点玩家按点数归零的先后排名（越晚归零越高）。</li>
+          <li><b>每手结算</b>：每手结束时，点数为 0 的玩家立即淘汰；下一手下注额 +1。最后剩下的玩家获胜。</li>
+          <li>房主可以在对局中随时「结束对局」，未结算的投入会退还，按当前点数排名。</li>
+        </ul>
+      </section>
+      <section>
+        <h3>联机与掉线</h3>
+        <ul>
+          <li>创建房间后，把邀请链接或 4 位房间码发给朋友。房间码就是入场凭证，没有账号系统。</li>
+          <li>掉线或刷新页面时，座位会保留；用同一浏览器重新打开邀请链接即可自动重连。</li>
+          <li>轮到你却掉线时，系统会自动帮你「不下注」（已有人下注则自动弃牌），避免卡住全桌。</li>
+        </ul>
+      </section>
+      <p class="dialog-note">以上为本游戏的实现约定；未写明处按最接近原始规则的公平方式处理。</p>
+    </div>
+  </dialog>
+
+  <div id="settleOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="overlay-card settle-card">
+      <p class="eyebrow" id="settleEyebrow">本手结算</p>
+      <h2 id="settleTitle">—</h2>
+      <div class="settle-cards" id="settleCards"></div>
+      <p class="settle-reason" id="settleReason"></p>
+      <div class="settle-deltas" id="settleDeltas"></div>
+      <p class="countdown" id="settleCountdown"></p>
+      <button id="nextHandBtn" class="primary hidden" type="button">立即下一手</button>
+    </div>
+  </div>
+
+  <div id="matchOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+    <div class="overlay-card match-card">
+      <p class="eyebrow">对局结束</p>
+      <h2 id="championName">🏆 —</h2>
+      <p class="settle-reason" id="matchReason"></p>
+      <ol class="ranking-list" id="rankingList"></ol>
+      <div class="overlay-actions">
+        <button id="restartBtn" class="primary hidden" type="button">再来一局</button>
+        <button id="backLobbyBtn" class="ghost-btn hidden" type="button">回到大厅</button>
+        <button id="leaveEndBtn" class="danger-ghost" type="button">离开房间</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

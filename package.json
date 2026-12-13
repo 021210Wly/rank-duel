@@ -1,0 +1,23 @@
+{
+  "name": "rank-duel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "点数对决 · 明牌加注抽牌游戏，支持公网联机",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "card-game",
+    "websocket",
+    "multiplayer"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}
